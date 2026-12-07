@@ -1,4 +1,3 @@
-import { oneNoteConverter } from "@tedyang2003/onenote-converter-wasm";
 import type { Parser } from "./parserTypes";
 import { mkdtempSync, readdirSync, readFileSync, rmSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -95,6 +94,11 @@ export const oneNoteParser: Parser = {
         try {
             //call oneNoteConverter
             try {
+                // Imported lazily, on first actual .one file parsed, rather than at module
+                // load — the package's Node binding reads and instantiates its .wasm binary
+                // synchronously at import time, which would otherwise pay that cost at plugin
+                // startup on every load, even when ENABLE_ONENOTE keeps this parser unregistered.
+                const { oneNoteConverter } = await import("@tedyang2003/onenote-converter-wasm");
                 oneNoteConverter(filePath, tempDir, path.dirname(filePath));
             } catch (err) {
                 // Some pages can fail while others succeed — the renderer writes every page it
