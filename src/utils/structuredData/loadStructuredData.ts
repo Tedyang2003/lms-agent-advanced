@@ -422,7 +422,7 @@ export async function loadWorkbookIntoDuckDb(handle: DuckHandle, file: FileHandl
 }
 
 /** Handles .json — expects a top-level array of flat objects (a single object is
- *  treated as a one-row array). Nested/non-tabular JSON is rejected with a clear
+ *  treated as a one-row array). Non-tabular JSON is rejected with a clear
  *  error rather than silently producing a nonsensical table. */
 export async function loadJsonIntoDuckDb(handle: DuckHandle, file: FileHandle): Promise<void> {
     const filePath = await file.getFilePath();
@@ -435,10 +435,13 @@ export async function loadJsonIntoDuckDb(handle: DuckHandle, file: FileHandle): 
         throw new Error(`"${file.name}" is not valid JSON: ${(e as Error).message}`);
     }
 
+    // A .json file can contain either a top-level array ([{...}, {...}]) or a single top-level object ({...}). This line handles both:
     const items = Array.isArray(parsed) ? parsed : [parsed];
     if (items.length === 0) {
         throw new Error(`"${file.name}" contains an empty array — nothing to load.`);
     }
+
+    // Check Top Level Structure: Ensure that every item in the array is a plain object (not null, not an array, and of type "object"). If any item fails this check, throw an error indicating which item is invalid.
     const nonObjectIndex = items.findIndex(
         (item) => typeof item !== "object" || item === null || Array.isArray(item),
     );
