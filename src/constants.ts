@@ -11,11 +11,10 @@
 // concurrent conversations/files cached, and every cached entry competes
 // with the LLM itself for the same limited CPU/RAM.
 
-// --- Structured data (tools/structuredData/buildStructuredDataTools.ts, buildStructuredDataQueryTool.ts, utils/structuredData/structuredDataPreview.ts) ---
+// --- Structured data (utils/structuredData/loadStructuredData.ts, tools/structuredData/structuredDataSubAgentTools.ts, buildStructuredDataQueryTool.ts, utils/structuredData/structuredDataPreview.ts) ---
 
-// Max cached DuckDB connections (each holds a live WASM worker thread) — kept
-// low since these are the most expensive entries here and a single user
-// won't have this many spreadsheets/CSVs/JSON files open at once.
+// Max cached DuckDB connections (each holds a live WASM worker thread)
+// Very low due to high resource use
 export const STRUCTURED_DATA_DB_CACHE_MAX = 8;
 
 // Max cached per-file schema summaries (query_structured_data's deterministic
@@ -65,3 +64,21 @@ export const OCR_PAGE_TIMEOUT_MS = 30_000;
 // one is evicted from both. Kept low: a single user on one edge device won't
 // have dozens of conversations with file attachments open at once.
 export const FILE_REGISTRY_MAX_CONVERSATIONS = 8;
+
+// --- Feature control ---
+// Switch whole tools/parsers on or off for a build. Defaults keep every shipped feature on;
+// turn one off here to produce a trimmed build (e.g. documents only).
+
+// Tools registered in index.ts
+export const ENABLE_STRUCTURED_DATA = true;
+export const ENABLE_DOCS = true;
+export const ENABLE_LIST = true;
+export const ENABLE_DATETIME = true;
+
+// Parsers registered in utils/docs/parser/parserIndex.ts
+export const ENABLE_ONENOTE = true;
+export const ENABLE_PPTX = true;
+export const ENABLE_OCR_PDF = true;
+
+// Reserved for a future vision-model path — nothing reads this yet.
+export const ENABLE_VLM = false;
